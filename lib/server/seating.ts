@@ -22,33 +22,56 @@ export const ROOM = { width: 1000, height: 640 } as const;
  * the current guest sees which seats are theirs.
  */
 export async function getSeatingPlan(currentGuestId: string | null): Promise<TableView[]> {
-  const tables = await db().select().from(schema.venueTables).orderBy(asc(schema.venueTables.position), asc(schema.venueTables.label));
-  const seatRows = await db()
-    .select({
-      id: schema.seats.id,
-      tableId: schema.seats.tableId,
-      number: schema.seats.number,
-      guestId: schema.seatAssignments.guestId,
-    })
-    .from(schema.seats)
-    .leftJoin(schema.seatAssignments, eq(schema.seatAssignments.seatId, schema.seats.id))
-    .orderBy(asc(schema.seats.number));
-  return tables.map((t) => ({
-    id: t.id,
-    label: t.label,
-    shape: t.shape,
-    capacity: t.capacity,
-    x: t.x,
-    y: t.y,
-    rotation: t.rotation,
-    seats: seatRows
-      .filter((s) => s.tableId === t.id)
-      .map((s) => ({
-        id: s.id,
-        number: s.number,
-        occupied: s.guestId !== null,
-        mine: currentGuestId !== null && s.guestId === currentGuestId,
-      })),
+  try {
+    const tables = await db().select().from(schema.venueTables).orderBy(asc(schema.venueTables.position), asc(schema.venueTables.label));
+    if (tables.length > 0) {
+      const seatRows = await db()
+        .select({
+          id: schema.seats.id,
+          tableId: schema.seats.tableId,
+          number: schema.seats.number,
+          guestId: schema.seatAssignments.guestId,
+        })
+        .from(schema.seats)
+        .leftJoin(schema.seatAssignments, eq(schema.seatAssignments.seatId, schema.seats.id))
+        .orderBy(asc(schema.seats.number));
+      return tables.map((t) => ({
+        id: t.id,
+        label: t.label,
+        shape: t.shape,
+        capacity: t.capacity,
+        x: t.x,
+        y: t.y,
+        rotation: t.rotation,
+        seats: seatRows
+          .filter((s) => s.tableId === t.id)
+          .map((s) => ({
+            id: s.id,
+            number: s.number,
+            occupied: s.guestId !== null,
+            mine: currentGuestId !== null && s.guestId === currentGuestId,
+          })),
+      }));
+    }
+  } catch {
+    // Repli sur les tables d'exemple si la base n'est pas joignable (ex: build)
+  }
+
+  // Exemple initial : 8 tables de 8 personnes
+  return Array.from({ length: 8 }, (_, i) => ({
+    id: `example-table-${i + 1}`,
+    label: `Table ${i + 1}`,
+    shape: "round" as const,
+    capacity: 8,
+    x: 200 + (i % 4) * 200,
+    y: 200 + Math.floor(i / 4) * 250,
+    rotation: 0,
+    seats: Array.from({ length: 8 }, (_, s) => ({
+      id: `example-seat-${i + 1}-${s + 1}`,
+      number: s + 1,
+      occupied: false,
+      mine: false,
+    })),
   }));
 }
 

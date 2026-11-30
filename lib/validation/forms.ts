@@ -15,7 +15,7 @@ export const invitationRequestSchema = z.object({
   /** Honeypot: must stay empty (hidden from humans). */
   website: z.string().max(0).optional().default(""),
   /** Form render timestamp, used to reject instant bot submissions. */
-  startedAt: z.coerce.number().int().positive(),
+  startedAt: z.coerce.number().int().nonnegative().default(0),
 });
 
 export const rsvpSchema = z

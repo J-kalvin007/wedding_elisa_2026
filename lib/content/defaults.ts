@@ -67,3 +67,33 @@ export const DEFAULT_PROGRAM = [
     note: "Avédji Limousine, dans le von de la station April",
   },
 ] as const;
+
+export const DEFAULT_PHOTOS = [
+  {
+    id: "photo-1",
+    src: "/photos/couple-soiree.jpg",
+    alt: "Élisabeth et Habib",
+    width: 1080,
+    height: 1350,
+    featured: true,
+    credit: null,
+  },
+  {
+    id: "photo-2",
+    src: "/photos/couple-coeur.jpg",
+    alt: "Élisabeth et Habib — Mains en cœur",
+    width: 1080,
+    height: 1080,
+    featured: false,
+    credit: null,
+  },
+  {
+    id: "photo-3",
+    src: "/photos/couple-tendresse.jpg",
+    alt: "Élisabeth et Habib",
+    width: 1080,
+    height: 1350,
+    featured: false,
+    credit: null,
+  },
+];
