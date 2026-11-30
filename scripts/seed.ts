@@ -9,6 +9,7 @@ import { count, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { connectionOptions } from "../db/connection-options";
+import { hash } from "@node-rs/argon2";
 import sharp from "sharp";
 import * as schema from "../db/schema";
 import { DEFAULT_EVENT_SETTINGS, DEFAULT_PROGRAM } from "../lib/content/defaults";
@@ -57,6 +58,12 @@ async function main() {
     if (programCount === 0) {
       await db.insert(schema.programItems).values(DEFAULT_PROGRAM.map((item, i) => ({ ...item, position: i + 1 })));
       console.log(`  + programme (${DEFAULT_PROGRAM.length} étapes)`);
+    } else {
+      // Synchronisation de la date officielle du mariage coutumier au 16 décembre 2026
+      await db
+        .update(schema.programItems)
+        .set({ day: "2026-12-16" })
+        .where(eq(schema.programItems.title, "Célébration du mariage coutumier"));
     }
 
     for (const [i, photo] of GALLERY.entries()) {
@@ -74,6 +81,21 @@ async function main() {
         await db.insert(schema.seats).values(Array.from({ length: table.capacity }, (_, n) => ({ tableId: row.id, number: n + 1 })));
       }
       console.log("  + plan de table d'exemple (8 × 8 places)");
+    }
+
+    // Provisioning / synchronisation de l'administrateur
+    const envAdminEmail = (process.env.ADMIN_EMAIL || process.env.ADMIN_DEFAULT_EMAIL || "admin@elisabeth-habib-2026.com").trim().toLowerCase();
+    const envAdminPassword = (process.env.ADMIN_PASSWORD || process.env.ADMIN_DEFAULT_PASSWORD || "ElisabethHabib2026!").trim();
+    if (envAdminEmail && envAdminPassword) {
+      const existingAdmin = await db.query.admins.findFirst({ where: eq(schema.admins.email, envAdminEmail) });
+      const passwordHash = await hash(envAdminPassword, { algorithm: 2, memoryCost: 19_456, timeCost: 2, parallelism: 1 });
+      if (!existingAdmin) {
+        await db.insert(schema.admins).values({ email: envAdminEmail, passwordHash });
+        console.log(`  + administrateur initial (${envAdminEmail})`);
+      } else {
+        await db.update(schema.admins).set({ passwordHash, failedAttempts: 0, lockedUntil: null }).where(eq(schema.admins.id, existingAdmin.id));
+        console.log(`  ✓ mot de passe administrateur synchronisé (${envAdminEmail})`);
+      }
     }
     console.log("✓ Données initiales à jour");
   } finally {

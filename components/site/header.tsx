@@ -91,6 +91,18 @@ export function SiteHeader() {
               <span>Confirmer ma présence</span>
               <span className="text-[0.7rem]">→</span>
             </Link>
+
+            {/* Bouton Discret d'Administration Desktop */}
+            <Link
+              href="/admin/login"
+              title="Espace Organisateur / Administration"
+              className="flex items-center justify-center w-8 h-8 rounded-full text-nuit/60 hover:text-nuit hover:bg-[#D4BC8E]/25 border border-transparent hover:border-[#D4BC8E]/50 transition-all duration-200"
+              aria-label="Accès Administration"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </Link>
           </div>
 
           {/* Bouton Hamburger Mobile Haute Joaillerie */}
@@ -220,6 +232,18 @@ export function SiteHeader() {
                 className="w-full text-center py-2.5 px-4 rounded border border-[#D4BC8E]/50 hover:border-[#D4BC8E] bg-[#121B33]/60 text-[#D4BC8E] text-[0.76rem] font-medium uppercase tracking-wider transition-all duration-200"
               >
                 Demander / Télécharger l&apos;Affiche
+              </Link>
+
+              {/* Bouton Discret d'Administration Mobile */}
+              <Link
+                href="/admin/login"
+                onClick={() => setOpen(false)}
+                className="inline-flex items-center justify-center gap-2 text-[0.74rem] font-medium tracking-wider text-[#D4BC8E]/75 hover:text-white py-1.5 transition-colors"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <span>Accès Espace Administrateur</span>
               </Link>
 
               {/* Dédicace et bénédiction en bas */}

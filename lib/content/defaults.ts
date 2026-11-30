@@ -22,7 +22,7 @@ export const DEFAULT_EVENT_SETTINGS: EventSettings = {
   venueName: "Église Rencontre Prophétique Internationale",
   venueDirections: "Dans le von de la station April, au carrefour Limousine d'Avédji",
   venueCity: "Lomé, Togo",
-  mapsUrl: "",
+  mapsUrl: "https://maps.app.goo.gl/RvRhHWLK683iaXo7A",
   dressCode: "",
   contacts: [],
   dedication: {
@@ -51,7 +51,7 @@ export const DEFAULT_PROGRAM = [
     note: "Dans le von de l'agence Ecobank",
   },
   {
-    day: "2026-12-17",
+    day: "2026-12-16",
     time: "10:00",
     timePrefix: "à partir de",
     title: "Célébration du mariage coutumier",

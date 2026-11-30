@@ -20,6 +20,8 @@ const schema = z.object({
   MAIL_FROM: z.string().optional(),
   MAIL_REPLY_TO: z.string().optional(),
   ADMIN_NOTIFY_EMAIL: z.string().optional(),
+  ADMIN_EMAIL: z.string().optional(),
+  ADMIN_PASSWORD: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof schema>;

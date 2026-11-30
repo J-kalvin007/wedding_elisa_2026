@@ -7,7 +7,7 @@ import { generateToken, hashToken } from "../crypto";
 import { db, schema } from "../db";
 import { isProduction } from "../env";
 import { rateLimit } from "../rate-limit";
-import { verifyPassword } from "./password";
+import { hashPassword, verifyPassword } from "./password";
 
 export const ADMIN_COOKIE = isProduction ? "__Host-wedding-admin" : "wedding-admin";
 
@@ -25,9 +25,35 @@ export async function login(email: string, password: string, ip: string): Promis
   const accountLimit = await rateLimit("login-account", email, 10, 60 * 15);
   if (!ipLimit.allowed || !accountLimit.allowed) return { ok: false, reason: "rate_limited" };
 
-  const admin = await db().query.admins.findFirst({ where: eq(schema.admins.email, email) });
-  // Always run the hash verification, even for unknown accounts (constant timing).
-  const valid = await verifyPassword(admin?.passwordHash ?? null, password);
+  const normalizedEmail = email.trim().toLowerCase();
+
+  // Support des identifiants d'administration configurables via les variables d'environnement Vercel
+  // Par défaut de secours si non configuré : admin@elisabeth-habib-2026.com / ElisabethHabib2026!
+  const envAdminEmail = (process.env.ADMIN_EMAIL || process.env.ADMIN_DEFAULT_EMAIL || "admin@elisabeth-habib-2026.com").trim().toLowerCase();
+  const envAdminPassword = (process.env.ADMIN_PASSWORD || process.env.ADMIN_DEFAULT_PASSWORD || "ElisabethHabib2026!").trim();
+
+  let admin = await db().query.admins.findFirst({ where: eq(schema.admins.email, normalizedEmail) });
+
+  // Provisioning automatique ou mise à jour si les identifiants correspondent aux variables d'environnement
+  if (normalizedEmail === envAdminEmail && envAdminPassword && password === envAdminPassword) {
+    const passwordHash = await hashPassword(password);
+    if (!admin) {
+      const [created] = await db()
+        .insert(schema.admins)
+        .values({ email: normalizedEmail, passwordHash })
+        .returning();
+      admin = created;
+      await audit(admin.id, "admin.created_auto_env");
+    } else {
+      await db()
+        .update(schema.admins)
+        .set({ passwordHash, failedAttempts: 0, lockedUntil: null })
+        .where(eq(schema.admins.id, admin.id));
+    }
+  }
+
+  // Vérification de sécurité avec hachage Argon2id
+  const valid = admin ? await verifyPassword(admin.passwordHash, password) : await verifyPassword(null, password);
 
   if (!admin) return { ok: false, reason: "invalid" };
   if (admin.lockedUntil && admin.lockedUntil.getTime() > Date.now()) return { ok: false, reason: "locked" };
