@@ -1,7 +1,4 @@
 import Image from "next/image";
-import { archClip, ArchOutline } from "@/components/brand/brand-defs";
-import { LogoSymbol } from "@/components/brand/logo";
-import { Sprig } from "@/components/brand/ornament";
 import { dateParts, formatTime } from "@/lib/format";
 import type { EventSettings } from "@/lib/validation/event";
 
@@ -15,128 +12,158 @@ type Props = {
 };
 
 /**
- * Affiche officielle — SOURCE UNIQUE de l'invitation.
- * Le même composant est affiché sur le site (carte de l'enveloppe) et rendu
- * en PNG / PDF par `npm run poster:render` : la fidélité est garantie par
- * construction. Toutes les dimensions sont en `cqw` (largeur du conteneur),
- * la composition est donc identique quelle que soit la taille.
- *
- * Format : 4:5 (1080 × 1350 px · 8 × 10 in).
+ * Affiche officielle de prestige — Élisabeth & Habib.
+ * Composition grand format avec photo du couple en fond, dorures La Mandorle,
+ * typographie royale Poppins et cartouche architectural.
  */
 export function Poster({ settings: s, print = false, priority = false, className = "" }: Props) {
   const d = dateParts(s.date);
   return (
     <div className={`@container w-full ${className}`}>
       <article
-        aria-label={`Invitation au ${s.ceremonyTitle.toLowerCase()} de ${s.brideFirstName} et ${s.groomFirstName}`}
-        className="relative aspect-[4/5] w-full overflow-hidden bg-ivoire text-nuit"
+        aria-label={`Affiche d'invitation au ${s.ceremonyTitle.toLowerCase()} de ${s.brideFirstName} et ${s.groomFirstName}`}
+        className="relative aspect-[4/5] w-full overflow-hidden bg-[#0E1528] text-ivoire shadow-2xl"
         style={{ fontSize: "1cqw" }}
       >
-        {/* Photo en arche */}
-        <div className="absolute" style={{ left: "5.4em", top: "5.2em", width: "44.2em", height: "86.6em" }}>
-          <ArchOutline className="absolute inset-0 h-full w-full overflow-visible text-champagne" />
-        </div>
-        <div className="absolute overflow-hidden" style={{ left: "7em", top: "7.2em", width: "41em", height: "83em", ...archClip }}>
+        {/* Photo du couple en plein fond */}
+        <div className="absolute inset-0">
           <Image
             src="/photos/couple-soiree.jpg"
             alt={`${s.brideFirstName} et ${s.groomFirstName}`}
             fill
             unoptimized={print}
             priority={priority || print}
-            quality={85}
-            sizes="(max-width: 640px) 46vw, 30vw"
+            quality={90}
+            sizes="(max-width: 768px) 100vw, 1080px"
             className="object-cover"
-            style={{ objectPosition: "50% 30%" }}
+            style={{ objectPosition: "50% 22%" }}
           />
         </div>
-        <Sprig className="absolute text-ceremonie" style={{ left: "0.4em", top: "73em", width: "19em", height: "19em" }} strokeWidth={1.25} />
 
-        {/* Colonne de texte */}
-        <div className="absolute flex flex-col items-start" style={{ left: "54em", right: "5.5em", top: "8em" }}>
-          <LogoSymbol className="text-nuit" accent="#80612C" style={{ width: "9.5em", height: "9.5em", marginLeft: "-1.6em" }} />
-          <p className="font-medium uppercase text-laiton" style={{ fontSize: "1.42em", letterSpacing: "0.3em", lineHeight: 1.7, marginTop: "1.4em" }}>
-            Invitation au
-            <br />
-            {s.ceremonyTitle}
-          </p>
-          <p className="text-pierre" style={{ fontSize: "1.9em", marginTop: "2.6em" }}>
-            Les familles
-          </p>
-          <p className="font-medium uppercase" style={{ fontSize: "2.2em", letterSpacing: "0.14em", marginTop: "0.2em" }}>
-            {s.groomLastName} &amp; {s.brideLastName}
-          </p>
-          <p className="font-light text-nuit/85" style={{ fontSize: "1.9em", lineHeight: 1.55, marginTop: "0.8em" }}>
-            {s.invitationLine}
-          </p>
+        {/* Dégradé cinématique haute joaillerie */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(14,21,40,0.92) 0%, rgba(14,21,40,0.55) 20%, rgba(14,21,40,0.25) 38%, rgba(14,21,40,0.45) 52%, rgba(14,21,40,0.88) 72%, rgba(14,21,40,0.98) 88%, #0E1528 100%)",
+          }}
+        />
 
-          <div style={{ marginTop: "3.4em" }}>
-            <p className="font-light" style={{ fontSize: "7.4em", lineHeight: 1, letterSpacing: "-0.02em" }}>
-              {s.brideFirstName}
+        {/* Double filet doré extérieur & intérieur */}
+        <div className="absolute inset-[3.2em] border border-[#D4BC8E] pointer-events-none" />
+        <div className="absolute inset-[4.4em] border border-[#D4BC8E]/40 pointer-events-none" />
+
+        {/* Ornements d'angles SVG */}
+        <svg className="absolute w-[2.4em] h-[2.4em] top-[3.8em] left-[3.8em]" viewBox="0 0 24 24" fill="none">
+          <path d="M0 0 L24 0 M0 0 L0 24" stroke="#D4BC8E" strokeWidth="1.5" />
+          <circle cx="6" cy="6" r="2.5" fill="#D4BC8E" />
+        </svg>
+        <svg className="absolute w-[2.4em] h-[2.4em] top-[3.8em] right-[3.8em]" viewBox="0 0 24 24" fill="none">
+          <path d="M24 0 L0 0 M24 0 L24 24" stroke="#D4BC8E" strokeWidth="1.5" />
+          <circle cx="18" cy="6" r="2.5" fill="#D4BC8E" />
+        </svg>
+        <svg className="absolute w-[2.4em] h-[2.4em] bottom-[3.8em] left-[3.8em]" viewBox="0 0 24 24" fill="none">
+          <path d="M0 24 L24 24 M0 24 L0 0" stroke="#D4BC8E" strokeWidth="1.5" />
+          <circle cx="6" cy="18" r="2.5" fill="#D4BC8E" />
+        </svg>
+        <svg className="absolute w-[2.4em] h-[2.4em] bottom-[3.8em] right-[3.8em]" viewBox="0 0 24 24" fill="none">
+          <path d="M24 24 L0 24 M24 24 L24 0" stroke="#D4BC8E" strokeWidth="1.5" />
+          <circle cx="18" cy="18" r="2.5" fill="#D4BC8E" />
+        </svg>
+
+        {/* Contenu textuel et architectural */}
+        <div className="relative z-10 h-full flex flex-col items-center justify-between px-[6.5em] py-[5.5em] text-center">
+          {/* En-tête Monogramme & Familles */}
+          <div className="flex flex-col items-center">
+            <div className="inline-flex items-center justify-center w-[7em] h-[7em] rounded-full border border-[#D4BC8E] bg-[#D4BC8E]/15 shadow-lg mb-[1.2em]">
+              <span className="text-[2.6em] font-light tracking-[0.2em] text-[#F6F1E7] pl-[0.1em]">E·H</span>
+            </div>
+            <p className="text-[1.3em] font-medium tracking-[0.45em] uppercase text-[#D4BC8E] mb-[0.6em]">
+              Invitation Officielle · {s.ceremonyTitle}
             </p>
-            <p className="font-medium uppercase text-laiton" style={{ fontSize: "1.3em", letterSpacing: "0.32em", marginTop: "1.1em" }}>
-              {s.brideLastName}
+            <div className="flex items-center gap-[1em] mb-[1.2em]">
+              <span className="w-[4em] h-[1px] bg-gradient-to-r from-transparent via-[#D4BC8E] to-transparent" />
+              <span className="w-[0.6em] h-[0.6em] bg-[#D4BC8E] rotate-45" />
+              <span className="w-[4em] h-[1px] bg-gradient-to-r from-transparent via-[#D4BC8E] to-transparent" />
+            </div>
+            <p className="text-[1.25em] font-normal tracking-[0.25em] uppercase text-[#D4BC8E]">
+              Les familles
             </p>
-            <p className="font-light italic text-laiton" style={{ fontSize: "4.4em", lineHeight: 1, margin: "0.35em 0 0.2em" }} aria-hidden>
-              &amp;
+            <p className="text-[1.7em] font-medium tracking-[0.25em] uppercase text-white mt-[0.2em]">
+              {s.groomLastName} &amp; {s.brideLastName}
             </p>
-            <p className="font-light" style={{ fontSize: "7.4em", lineHeight: 1, letterSpacing: "-0.02em" }}>
-              {s.groomFirstName}
-            </p>
-            <p className="font-medium uppercase text-laiton" style={{ fontSize: "1.3em", letterSpacing: "0.32em", marginTop: "1.1em" }}>
-              {s.groomLastName}
+            <p className="text-[1.35em] font-light leading-relaxed text-[#E6DDCB] mt-[0.5em] max-w-[55em]">
+              {s.invitationLine}
             </p>
           </div>
 
-          <span className="block bg-champagne" style={{ width: "5em", height: "0.14em", marginTop: "3.2em" }} />
-          <p className="font-light italic text-pierre" style={{ fontSize: "1.95em", lineHeight: 1.5, marginTop: "1.6em" }}>
-            {s.welcomeMessage}
-          </p>
-        </div>
+          {/* Noms majestueux du couple */}
+          <div className="my-auto flex flex-col items-center">
+            <div className="flex flex-col items-center drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
+              <h1 className="text-[7.2em] font-light tracking-[0.06em] leading-none text-white">
+                {s.brideFirstName}
+              </h1>
+              <span className="text-[4em] font-light italic text-[#D4BC8E] my-[0.1em]">
+                &amp;
+              </span>
+              <h1 className="text-[7.2em] font-light tracking-[0.06em] leading-none text-white">
+                {s.groomFirstName}
+              </h1>
+            </div>
+            <p className="text-[1.25em] font-light italic text-[#D4BC8E] tracking-wider mt-[1.2em]">
+              {s.blessing}
+            </p>
+          </div>
 
-        {/* Bandeau nuit : date, heure, lieu */}
-        <div className="absolute inset-x-0 bottom-0 bg-nuit text-ivoire" style={{ top: "95em" }}>
-          <div className="absolute flex items-stretch" style={{ left: "7em", right: "6em", top: "4.2em" }}>
-            <div className="flex flex-col items-center text-center" style={{ width: "20em" }}>
-              <span className="font-medium uppercase text-champagne" style={{ fontSize: "1.28em", letterSpacing: "0.32em" }}>
-                {d.weekday}
-              </span>
-              <span className="font-light" style={{ fontSize: "8.6em", lineHeight: 1.02, letterSpacing: "-0.03em" }}>
-                {d.day}
-              </span>
-              <span className="font-medium uppercase" style={{ fontSize: "1.28em", letterSpacing: "0.26em" }}>
-                {d.month} {d.year}
-              </span>
-            </div>
-            <span className="bg-champagne/45" style={{ width: "0.12em", margin: "0.6em 3.4em" }} />
-            <div className="flex flex-col items-center justify-center text-center" style={{ width: "13em" }}>
-              <span className="font-light" style={{ fontSize: "4.3em", lineHeight: 1 }}>
-                {formatTime(s.time)}
-              </span>
-              <span className="font-medium uppercase text-champagne" style={{ fontSize: "1.2em", letterSpacing: "0.3em", marginTop: "1.4em" }}>
-                Cérémonie
-              </span>
-            </div>
-            <span className="bg-champagne/45" style={{ width: "0.12em", margin: "0.6em 3.4em" }} />
-            <div className="flex min-w-0 flex-1 flex-col justify-center">
-              <span className="font-medium" style={{ fontSize: "1.95em", lineHeight: 1.3 }}>
-                {s.venueName}
-              </span>
-              {s.venueDirections && (
-                <span className="font-light text-ivoire/85" style={{ fontSize: "1.45em", lineHeight: 1.5, marginTop: "0.7em" }}>
+          {/* Cartouche architectural des détails */}
+          <div className="w-full max-w-[85em] bg-[#0E1528]/85 backdrop-blur-md border border-[#D4BC8E]/65 shadow-2xl px-[2.8em] py-[2em] rounded mb-[1.6em]">
+            <div className="grid grid-cols-[1.1fr_auto_0.9fr_auto_1.4fr] items-center gap-[1.8em]">
+              <div className="flex flex-col items-center">
+                <span className="text-[1.15em] font-medium tracking-[0.25em] uppercase text-[#D4BC8E]">
+                  {d.weekday}
+                </span>
+                <span className="text-[4.2em] font-light leading-none text-white my-[0.1em]">
+                  {d.day}
+                </span>
+                <span className="text-[1.2em] font-medium tracking-[0.25em] uppercase text-[#E6DDCB]">
+                  {d.month} {d.year}
+                </span>
+              </div>
+              <div className="w-[1px] h-[5.5em] bg-gradient-to-b from-transparent via-[#D4BC8E]/50 to-transparent" />
+              <div className="flex flex-col items-center">
+                <span className="text-[2.8em] font-light text-white">
+                  {formatTime(s.time)}
+                </span>
+                <span className="text-[1.05em] font-medium tracking-[0.25em] uppercase text-[#D4BC8E] mt-[0.3em]">
+                  Précises
+                </span>
+              </div>
+              <div className="w-[1px] h-[5.5em] bg-gradient-to-b from-transparent via-[#D4BC8E]/50 to-transparent" />
+              <div className="flex flex-col items-start text-left">
+                <span className="text-[1.3em] font-semibold text-white leading-tight">
+                  {s.venueName}
+                </span>
+                <span className="text-[1.15em] font-light leading-snug text-[#E6DDCB] mt-[0.3em]">
                   {s.venueDirections}
                 </span>
-              )}
-              <span className="font-medium uppercase text-champagne" style={{ fontSize: "1.2em", letterSpacing: "0.28em", marginTop: "1em" }}>
-                {s.venueCity}
-              </span>
+                <span className="text-[1.1em] font-medium tracking-[0.2em] uppercase text-[#D4BC8E] mt-[0.3em]">
+                  {s.venueCity}
+                </span>
+              </div>
             </div>
           </div>
-          <div className="absolute inset-x-0 flex items-center justify-center" style={{ bottom: "3.4em", gap: "2em" }}>
-            <span className="bg-champagne/60" style={{ width: "6em", height: "0.12em" }} />
-            <span className="font-light italic text-champagne" style={{ fontSize: "1.95em" }}>
-              {s.blessing}
-            </span>
-            <span className="bg-champagne/60" style={{ width: "6em", height: "0.12em" }} />
+
+          {/* Pied de page et dress code */}
+          <div className="flex flex-col items-center gap-[0.6em]">
+            <p className="text-[1.15em] font-light tracking-[0.2em] uppercase text-[#D4BC8E]">
+              Dress Code : Nuances d&apos;Ivoire, Champagne &amp; Nuit de Lomé
+            </p>
+            <p className="text-[1.15em] font-normal tracking-wide text-[#E6DDCB]">
+              Prière de confirmer votre présence avant le 1er Décembre 2026
+            </p>
+            <p className="text-[1.25em] font-medium tracking-[0.2em] text-white border-b border-[#D4BC8E] pb-[0.2em] mt-[0.2em]">
+              elisabeth-habib-2026.com
+            </p>
           </div>
         </div>
       </article>

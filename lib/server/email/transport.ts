@@ -60,7 +60,8 @@ function classify(error: unknown): { code: string; permanent: boolean } {
  */
 export async function deliver(mail: OutgoingMail): Promise<SendResult> {
   const e = env();
-  const from = e.MAIL_FROM ?? (e.SMTP_USER ? e.SMTP_USER : "Mariage <no-reply@localhost>");
+  const rawFrom = e.MAIL_FROM ?? (e.SMTP_USER ? e.SMTP_USER : "contact@elisabeth-habib-2026.com");
+  const from = rawFrom.includes("<") ? rawFrom : `Élisabeth & Habib <${rawFrom}>`;
   const smtp = smtpTransporter();
   if (!smtp) {
     if (isProduction) return { ok: false, code: "SMTP_NOT_CONFIGURED", permanent: true };
